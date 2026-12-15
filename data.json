@@ -1,1 +1,132 @@
-{"updatedAt": null, "fx": null, "funds": {}}
+{
+ "updatedAt": "2026-12-15T08:13:13Z",
+ "fx": null,
+ "funds": {
+  "USDEQ6710": {
+   "code": "SHZA47",
+   "navDate": "2026/12/14",
+   "nav": 9.24,
+   "vol": 8.48,
+   "tr": 0.21,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.0715,
+   "divDate": "2026/11/30",
+   "payDate": "2026/12/07",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ6050": {
+   "code": "TLZM4",
+   "navDate": "2026/12/14",
+   "nav": 76.22,
+   "vol": 6.63,
+   "tr": -0.96,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.5985,
+   "divDate": "2026/11/16",
+   "payDate": "2026/11/18",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ6270": {
+   "code": "ACDD154",
+   "navDate": "2026/12/11",
+   "nav": 10.88,
+   "vol": 17.59,
+   "tr": 2.08,
+   "volDate": "2026/12/11",
+   "trDate": "2026/12/11",
+   "div": 0.097,
+   "divDate": "2026/11/27",
+   "payDate": "2026/12/04",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ5620": {
+   "code": "TLZL5",
+   "navDate": "2026/12/14",
+   "nav": 8.49,
+   "vol": 6.63,
+   "tr": -0.97,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.05778,
+   "divDate": "2026/11/16",
+   "payDate": "2026/11/18",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "ZAREQ0030": {
+   "code": "TLZ78",
+   "navDate": "2026/12/14",
+   "nav": 98.96,
+   "vol": 7.85,
+   "tr": 1.31,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 1.02988,
+   "divDate": "2026/11/16",
+   "payDate": "2026/11/19",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ5230": {
+   "code": "ALBG6",
+   "navDate": "2026/12/14",
+   "nav": 8.55,
+   "vol": 6.26,
+   "tr": 1.31,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.063,
+   "divDate": "2026/11/30",
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ5440": {
+   "code": "JFZN3",
+   "navDate": "2026/12/14",
+   "nav": 69.21,
+   "vol": 5.25,
+   "tr": 3.74,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.586,
+   "divDate": "2026/12/08",
+   "payDate": "2026/12/15",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ3490": {
+   "code": "TLZ64",
+   "navDate": "2026/12/14",
+   "nav": 7.83,
+   "vol": 7.96,
+   "tr": -0.84,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.06,
+   "divDate": "2026/11/16",
+   "payDate": "2026/11/18",
+   "payEst": false,
+   "updatedAt": "2026-12-15T08:13:13Z"
+  },
+  "USDEQ2210": {
+   "code": "FLZ92",
+   "navDate": "2026/12/14",
+   "nav": 9.42,
+   "vol": 6.18,
+   "tr": 4.5,
+   "volDate": "2026/12/14",
+   "trDate": "2026/12/14",
+   "div": 0.067,
+   "divDate": "2026/12/01",
+   "updatedAt": "2026-12-15T08:13:13Z"
+  }
+ },
+ "checkedAt": "2026-12-15T08:13:13Z",
+ "errors": [
+  "台銀匯率：台銀匯率表裡找不到美元"
+ ]
+}
