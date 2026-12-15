@@ -1,0 +1,59 @@
+{
+ "_說明": "GitHub Actions 每個工作天依這份名單到 MoneyDJ 抓資料。id 是安聯人壽標的代碼，code 是 MoneyDJ 代碼（網址 ?a= 後面那段），src：off＝境外基金、on＝境內基金。要讓自己在 App 新增的基金也自動更新，就在這裡加一行，code 要跟 App 裡填的一樣。",
+ "funds": [
+  {
+   "id": "USDEQ6710",
+   "code": "SHZA47",
+   "src": "off",
+   "name": "貝萊德環球資產配置 A11 美元（強化穩定配息）"
+  },
+  {
+   "id": "USDEQ6050",
+   "code": "TLZM4",
+   "src": "off",
+   "name": "安聯全球收益成長 AMf2 固定月配（美元）"
+  },
+  {
+   "id": "USDEQ6270",
+   "code": "ACDD154",
+   "src": "on",
+   "name": "安聯AI收益成長多重資產 B 月配息（美元）"
+  },
+  {
+   "id": "USDEQ5620",
+   "code": "TLZL5",
+   "src": "off",
+   "name": "安聯全球收益成長 AMg 穩定月收總收益（美元）"
+  },
+  {
+   "id": "ZAREQ0030",
+   "code": "TLZ78",
+   "src": "off",
+   "name": "安聯收益成長 AM 穩定月收（南非幣避險）"
+  },
+  {
+   "id": "USDEQ5230",
+   "code": "ALBG6",
+   "src": "off",
+   "name": "聯博全球多元收益 AD 月配（美元）"
+  },
+  {
+   "id": "USDEQ5440",
+   "code": "JFZN3",
+   "src": "off",
+   "name": "摩根多重收益 A股 穩定月配（美元對沖）"
+  },
+  {
+   "id": "USDEQ3490",
+   "code": "TLZ64",
+   "src": "off",
+   "name": "安聯收益成長 AM 穩定月收（美元）"
+  },
+  {
+   "id": "USDEQ2210",
+   "code": "FLZ92",
+   "src": "off",
+   "name": "富蘭克林坦伯頓穩定月收益 A(Mdis) 美元"
+  }
+ ]
+}

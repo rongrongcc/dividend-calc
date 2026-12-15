@@ -1,0 +1,56 @@
+name: 更新資料並發布網頁
+
+on:
+  schedule:
+    # 台灣時間週一到週五 09:40 和 17:40（GitHub 用 UTC，所以是 01:40、09:40）
+    - cron: "40 1,9 * * 1-5"
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: 抓 MoneyDJ 和台銀資料
+        continue-on-error: true
+        run: python scripts/update_data.py
+
+      - name: 有變動就存回 repo
+        run: |
+          if ! git diff --quiet data.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data.json
+            git commit -m "自動更新資料 $(TZ=Asia/Taipei date '+%Y/%m/%d %H:%M')"
+            git pull --rebase --autostash || true
+            git push || echo '存回失敗，下次再試'
+          fi
+
+      - name: 標記版本（讓 App 知道有新版）
+        run: sed -i "s/__BUILD__/${GITHUB_SHA::8}-${GITHUB_RUN_NUMBER}/" sw.js
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5
