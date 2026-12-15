@@ -597,7 +597,7 @@ function render(){
  renderFree(amt);
  if(st.count>max)st.count=0;
  const sel=$('#count');
- sel.innerHTML=`<option value="0">建議（${sug} 檔）</option>`+Array.from({length:Math.max(0,max-1)},(_,i)=>i+2).map(k=>`<option value="${k}">${k} 檔${k>okN?'（含不符條件的基金）':''}</option>`).join('');
+ sel.innerHTML=`<option value="0">建議（${!free&&!st.count&&out.length?out.length:sug} 檔${!free&&!st.count&&added.length?'，含自動多配 '+added.length+' 檔':''}）</option>`+Array.from({length:Math.max(0,max-1)},(_,i)=>i+2).map(k=>`<option value="${k}">${k} 檔${k>okN?'（含不符條件的基金）':''}</option>`).join('');
  sel.value=String(st.count);
  let mTWD=0;
  const t0=today(),t60=new Date(t0.getTime()+60*864e5);
