@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""每個工作天由 GitHub Actions 執行：抓 MoneyDJ 基金資料和匯率（市場匯率加台銀價差估計），更新 data.json。
+"""每個工作天由 GitHub Actions 執行：抓 MoneyDJ 基金資料和玉山銀行即期匯率（抓不到時改用市場匯率加台銀價差估計），更新 data.json。
 
 - 只用 Python 標準函式庫，不用另外安裝套件。
 - 某一檔或匯率抓失敗時，保留 data.json 原本的值，不會清掉。
@@ -190,6 +190,34 @@ def market_fx():
     return out
 
 
+ESUN = "https://www.esunbank.com/zh-tw/personal/deposit/rate/forex/foreign-exchange-rates"
+SPEC_RE = re.compile(
+    r'"name"\s*:\s*"[^"]*即期匯率\s*銀行(買入|賣出)"[^{}]*?"currency"\s*:\s*"([A-Z]{3})"[^{}]*?'
+    r'"currentExchangeRate"\s*:\s*\{[^{}]*?"price"\s*:\s*"([\d.]+)"[^{}]*?"validFrom"\s*:\s*"([^"]+)"'
+)
+
+
+def esun_fx():
+    """玉山銀行即期匯率：網頁裡的標準格式資料（schema.org ExchangeRateSpecification）。"""
+    html = fetch(ESUN, "utf-8")
+    rates, when = {}, ""
+    for side, cur, price, valid in SPEC_RE.findall(html):
+        v = num(price)
+        if v and v > 0:
+            rates.setdefault(cur, {})["buy" if side == "買入" else "sell"] = v
+            when = when or valid
+    if not all(k in rates.get("USD", {}) for k in ("buy", "sell")):
+        raise RuntimeError("玉山網頁裡找不到美元即期匯率")
+    out = {}
+    for c, b, s in (("USD", "usdBuy", "usdSell"), ("ZAR", "zarBuy", "zarSell"), ("AUD", "audBuy", "audSell")):
+        r = rates.get(c, {})
+        if "buy" in r and "sell" in r:
+            out[b], out[s] = r["buy"], r["sell"]
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})", when)
+    out["source"] = f"玉山即期 {m.group(1)}/{m.group(2)}/{m.group(3)} {m.group(4)}" if m else "玉山即期"
+    return out
+
+
 def changed(old, new, ignore=("updatedAt", "source")):
     return any(old.get(k) != v for k, v in new.items() if k not in ignore)
 
@@ -203,7 +231,11 @@ def main():
     errors, any_change = [], False
 
     try:
-        fx = market_fx()
+        try:
+            fx = esun_fx()
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"玉山匯率：{e}（改用市場匯率估計）")
+            fx = market_fx()
         old = data.get("fx") or {}
         if changed(old, fx):
             fx["updatedAt"] = stamp

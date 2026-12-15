@@ -7,9 +7,9 @@
 | 檔案 | 用途 |
 | --- | --- |
 | `index.html` | App 本體（計算規則和原本的網頁版相同） |
-| `data.json` | 自動更新的淨值、配息、含息報酬、標準差和匯率（市場匯率加台銀平常價差的估計值；台銀網站會擋自動抓取） |
+| `data.json` | 自動更新的淨值、配息、含息報酬、標準差和玉山銀行即期匯率（玉山抓不到時改用市場匯率加台銀價差估計；台銀網站會擋自動抓取） |
 | `funds.json` | 要自動更新哪些基金（安聯標的代碼 ↔ MoneyDJ 代碼） |
-| `scripts/update_data.py` | 抓 MoneyDJ 和匯率資料的程式 |
+| `scripts/update_data.py` | 抓 MoneyDJ 和玉山匯率的程式 |
 | `.github/workflows/update-and-deploy.yml` | 每個工作天台灣時間 09:40、17:40 自動更新資料並發布網頁 |
 | `sw.js`、`manifest.webmanifest`、`icons/` | 離線使用和主畫面圖示 |
 
