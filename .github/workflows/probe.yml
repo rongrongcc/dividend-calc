@@ -6,7 +6,8 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - shell: bash {0}
+        run: |
           while read name url; do
             out=$(curl -sS -L -m 25 -o /tmp/p -w "%{http_code} %{size_download}" "$url" 2>&1 | tail -1)
             t=$(grep -o -i '<title>[^<]*' /tmp/p 2>/dev/null | head -1 | cut -c1-60)
