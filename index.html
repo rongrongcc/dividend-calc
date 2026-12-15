@@ -60,6 +60,8 @@ button{min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:point
 .bar div{display:flex;align-items:center;justify-content:center;font:600 14px Outfit,sans-serif;color:#fff;border-right:2px solid var(--sky);overflow:hidden;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.floorbox{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
+.floorbox b{font-family:Outfit,"Noto Sans TC",sans-serif}
 .warn{background:var(--acc);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
 </style>
 <header class="band">
@@ -71,10 +73,12 @@ button{min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:point
   <div class="grid">
    <form class="form" id="form" autocomplete="off">
     <label>投資總金額（新台幣）<input id="amt" inputmode="numeric" value="3,000,000"></label>
-    <div><label>風險屬性</label><div class="seg" id="risk"><button type="button" data-v="保守">保守</button><button type="button" data-v="穩健" aria-pressed="true">穩健</button><button type="button" data-v="積極">積極</button></div></div>
-    <div><label>幣別偏好</label><div class="seg" id="cur"><button type="button" data-v="ALL" aria-pressed="true">不限</button><button type="button" data-v="USD">只要美元</button><button type="button" data-v="LOWZAR">少量南非幣</button></div></div>
+    <label>每月至少要領（新台幣，選填）<input id="floor" inputmode="numeric" placeholder="例如 25,000"></label>
+    <div><label>風險屬性（波動承受度）</label><div class="seg" id="risk"><button type="button" data-v="保守">保守</button><button type="button" data-v="穩健" aria-pressed="true">穩健</button><button type="button" data-v="積極">積極</button></div></div>
+    <div><label>幣別偏好</label><div class="seg g4" id="cur"><button type="button" data-v="ALL" aria-pressed="true">不限</button><button type="button" data-v="USD">只要美元</button><button type="button" data-v="LOWZAR">少量南非幣</button><button type="button" data-v="NOZAR">不要南非幣</button></div></div>
     <div><label>配置方式</label><div class="seg" id="mode" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" data-v="auto">依建議配置</button><button type="button" data-v="free">自由選配</button></div></div>
-    <div><label>客戶目標</label><div class="seg g4" id="goal"><button type="button" data-v="income">配息優先</button><button type="button" data-v="balance">兼顧</button><button type="button" data-v="growth">成長優先</button><button type="button" data-v="safe">保本優先</button></div><div id="goalNote" style="font-size:13px;color:var(--mute);margin-top:4px"></div></div>
+    <div><label>客戶目標</label><div class="seg g4" id="goal"><button type="button" data-v="income">配息優先</button><button type="button" data-v="balance">兼顧</button><button type="button" data-v="growth">成長優先</button><button type="button" data-v="safe">保本優先</button><button type="button" data-v="cash" style="grid-column:1/-1">高現金流（只看配息）</button></div><div id="goalNote" style="font-size:13px;color:var(--mute);margin-top:4px"></div></div>
+    <div><label>能接受動用本金的程度</label><div class="seg" id="tol"><button type="button" data-v="none">不能動本金</button><button type="button" data-v="some" aria-pressed="true">少量可以</button><button type="button" data-v="yield">只看配息</button></div><div id="tolNote" style="font-size:13px;color:var(--mute);margin-top:4px"></div></div>
     <label id="countWrap">配置檔數<select id="count"></select></label>
    </form>
    <section class="res" aria-live="polite">
@@ -82,6 +86,7 @@ button{min-height:44px;border-radius:10px;border:0;padding:8px 16px;cursor:point
     <div class="kpis" id="kpis"></div>
     <div class="bar" id="bar"></div>
     <div class="legend" id="legend"></div>
+    <div id="floorBox" class="floorbox" hidden></div>
     <div id="warns" style="display:grid;gap:8px"></div>
    </section>
   </div>
@@ -307,7 +312,7 @@ details.add summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 </style>
 <section class="blk"><div class="wrap">
  <h2>配置規則</h2>
- <p class="sub">先篩掉超過風險上限的基金，依客戶目標計算分數（配息率、含息報酬、成長潛力、動用本金、波動各有不同權重），再減風險扣分、匯率風險扣分、信用品質扣分（高收益債比重 × 保守 4／穩健 1.5／積極 0，保本優先再加 2），加減市場看法調整後排序，挑出指定檔數（優先挑不同母基金），再依分數排名分配比重：排第一的基礎比重是最後一名的 2 倍，之後依各項上限調整。建議檔數看投入金額：100 萬以下 2 檔、100–300 萬 3 檔、300–500 萬 4 檔、500 萬以上 5 檔。債券型基金的配息健康度改看「近三年年化含息報酬」（有資料時），避免單一年份債市不好就把整類債券判成動用本金；股票型、平衡型、多重資產型仍看近一年。比重以 5% 為單位。保守型另外排除年化標準差超過 12% 的標的。前 3 檔取分數最高的；第 4 檔以後只用配息健康度不是「大多動用本金」或「含息仍虧損」的標的，找不到合格的就少配一檔，不為了湊檔數放進弱的標的。如果在「配置檔數」手動選的檔數多於符合條件的基金，會依同樣的排名補進原本被排除的基金，並在配置上方和每檔明細顯示警語。檔數不夠讓每檔都在單檔上限內時，上限放寬到「平均比重＋10 個百分點」，再以 5% 為單位往下取（例如 2 檔最多 60%、3 檔最多 40%），並顯示提醒。如果南非幣或股票型上限讓建議的檔數配不滿 100%，會自動多配 1 到 2 檔。入帳日跳過週末和台灣國定假日。</p>
+ <p class="sub">先篩掉超過風險上限的基金，依客戶目標計算分數（配息率、含息報酬、成長潛力、動用本金、波動各有不同權重），再減風險扣分、匯率風險扣分、信用品質扣分（高收益債比重 × 保守 4／穩健 1.5／積極 0，保本優先再加 2），加減市場看法調整後排序，挑出指定檔數（優先挑不同母基金），再依分數排名分配比重：排第一的基礎比重是最後一名的 2 倍，之後依各項上限調整。建議檔數看投入金額：100 萬以下 2 檔、100–300 萬 3 檔、300–500 萬 4 檔、500 萬以上 5 檔。債券型基金的配息健康度改看「近三年年化含息報酬」（有資料時），避免單一年份債市不好就把整類債券判成動用本金；股票型、平衡型、多重資產型仍看近一年。比重以 5% 為單位。保守型另外排除年化標準差超過 12% 的標的。前 3 檔取分數最高的；第 4 檔以後只用配息健康度不是「大多動用本金」或「含息仍虧損」的標的，找不到合格的就少配一檔，不為了湊檔數放進弱的標的。如果在「配置檔數」手動選的檔數多於符合條件的基金，會依同樣的排名補進原本被排除的基金，並在配置上方和每檔明細顯示警語。檔數不夠讓每檔都在單檔上限內時，上限放寬到「平均比重＋10 個百分點」，再以 5% 為單位往下取（例如 2 檔最多 60%、3 檔最多 40%），並顯示提醒。如果南非幣或股票型上限讓建議的檔數配不滿 100%，會自動多配 1 到 2 檔。入帳日跳過週末和台灣國定假日。<br><br>客戶條件可以一項一項調：「客戶目標」決定分數怎麼算，按下去會帶入預設的動用本金接受度（高現金流＝只看配息，其餘＝少量可以），之後可以再改。「能接受動用本金的程度」：不能動本金＝只用配息有賺到的基金；少量可以＝排除大多動用本金和含息仍虧損（原本的規則）；只看配息＝都不排除、不扣動用本金分數，每檔附警語。「每月至少要領」只用來反推需要的台幣年化配息率（每月金額 × 12 ÷ 投資金額，配息率以即期買入／賣出換算），標出哪些基金達得到，不會改變配置。幣別偏好的「不要南非幣」只排除南非幣，其他幣別照常。</p>
  <div class="rules" id="goalRules"></div>
  <div class="rules" id="rules" style="margin-top:16px"></div>
  <p class="fine">市場看法調整＝係數 × 該基金的資產比重。例如信用環境「轉弱」時，每 1% 高收益債扣 0.04 個百分點，高收益債占 33% 的基金約扣 1.3。資產比重來自各基金月報或季報，標「推估」的是依官方示意組合或指標指數估計。<br><br>本金一年變化＝各檔「近一年含息報酬 − 年化配息率」依配置比例加權，代表照過去一年的情況，淨值大約會變動多少（不含匯率）。淨值波動用年化標準差加權平均，實際組合因分散效果通常會小一些。<br><br>動用本金估計：動用本金估計取三個指標中有資料者的平均（單位：百分點）：①年化配息率 − 近一年含息報酬；②配息來自本金的比例 × 配息率（基金公司公布的配息組成）；③年化配息率 − 投資組合收益率（月報的到期收益、股息率等加權）。例如安聯收益成長 AM 美元三項分別約 10.2、7.5、5.7，平均約 7.8 個百分點。配息組成或組合收益率超過約 3 個月沒更新會標「資料過舊」。近一年報酬是回顧數字，會隨市場起伏變動，請搭配更長期的表現判斷。<br><br>一般 KYC 規定保守型多只能選 RR1–RR2；這份名單沒有那麼低風險的基金，所以保守型暫以 RR3 為上限，並壓低單檔和南非幣比重。實際能選哪些標的，以安聯人壽投資型保單的風險屬性評估為準。<br><br>本工具為試算，不構成投資建議。名單中多數基金的配息來源可能為本金，配息不等於報酬；淨值下跌時，領到的配息可能被抵銷。含息報酬資料來源：MoneyDJ 理財網（績效計算已考慮配息）。南非幣計價的匯率波動大，換回台幣時可能虧損。過去配息不代表未來配息。發放日為依過去紀錄推估；國定假日目前列到 2027 年底。</p>
@@ -339,8 +344,13 @@ const GOALS={
  income:{t:'配息優先',d:'在配息夠高的基金裡挑最穩的：配息率占最大權重，同時看動用本金和波動；排除「含息仍虧損」和「大多動用本金」。適合需要固定現金流、又不希望本金明顯縮水的客戶。',y:.7,tr:.1,g:0,e:.6,v:.2,ex:['losing','heavy']},
  balance:{t:'兼顧',d:'配息率和近一年含息報酬各占一部分，動用本金扣分中等；排除「含息仍虧損」和「大多動用本金」。',y:.6,tr:.4,g:0,e:.4,v:.1,ex:['losing','heavy']},
  growth:{t:'成長優先',d:'重視含息報酬和股票、可轉債比重，動用本金扣分重；排除「含息仍虧損」和「大多動用本金」。',y:.3,tr:.7,g:4,e:.6,v:0,ex:['losing','heavy']},
+ cash:{t:'高現金流',d:'只看配息：配息率越高排越前面，不扣動用本金，也不排除「大多動用本金」「含息仍虧損」的基金（每檔都會附警語）。適合只在意每月現金流、能接受本金縮水的客戶。',y:1,tr:0,g:0,e:0,v:.1,ex:[],tol:'yield'},
  safe:{t:'保本優先',d:'重視淨值穩定：波動大、動用本金多的扣分重；排除「含息仍虧損」「大多動用本金」，以及年化標準差超過 12% 的基金。',y:.5,tr:.2,g:0,e:.8,v:.6,ex:['losing','heavy','vol'],volCap:12}
 };
+// 能接受動用本金的程度：none＝只用配息有賺到的；some＝排除「大多動用本金」「含息仍虧損」（原本的規則）；yield＝不排除、不扣動用本金分數
+const TOL={none:{t:'不能動本金',d:'只用「配息有賺到」的基金（配息大致由收益支付），動用本金扣分加重。名單裡符合的基金可能很少。',eMul:1.5},
+ some:{t:'少量可以',d:'排除「大多動用本金」和「含息仍虧損」，可以接受「部分動用本金」。',eMul:1},
+ yield:{t:'只看配息',d:'不排除任何健康度的基金，也不扣動用本金分數，配息率高的排前面；動用本金的基金會附警語。',eMul:0}};
 const VIEWS=[
  {k:'rate',t:'利率方向',o:[['cut','降息'],['hold','持平'],['hike','升息']],d:'hold',
   note:{cut:'投資等級債加分、高收益小幅加分；南非幣避險級別扣分（南非與美國利差可能縮小，配息可能調降）',hike:'投資等級債和可轉債扣分'}},
@@ -382,11 +392,11 @@ const WK='日一二三四五六';
 
 let funds=FUNDS.map(f=>({...f,on:true}));
 let fx=JSON.parse(JSON.stringify(FX0));
-let st={mode:'auto',free:{},risk:'穩健',cur:'ALL',count:0,goal:'balance',delay:5,rv:{mode:'cash',cost:null,auto:true,pct:{}},views:Object.fromEntries(VIEWS.map(v=>[v.k,v.d]))};
+let st={mode:'auto',free:{},risk:'穩健',cur:'ALL',count:0,goal:'balance',tol:'some',floor:null,delay:5,rv:{mode:'cash',cost:null,auto:true,pct:{}},views:Object.fromEntries(VIEWS.map(v=>[v.k,v.d]))};
 let pendingDel=null;
 
-try{const s=JSON.parse(localStorage.getItem('cdc-ui')||'null');if(s){st.risk=s.risk||st.risk;st.cur=s.cur||st.cur;st.count=s.count||0;if(GOALS[s.goal])st.goal=s.goal;if(s.mode==='free')st.mode='free';if(s.free&&typeof s.free==='object')for(const[k,v]of Object.entries(s.free))if(Number.isFinite(v))st.free[k]=v;if(Number.isFinite(s.delay))st.delay=s.delay;if(s.rv&&typeof s.rv==='object')st.rv={mode:s.rv.mode==='partial'?'partial':'cash',cost:Number.isFinite(s.rv.cost)?s.rv.cost:null,auto:s.rv.auto!==false,pct:s.rv.pct&&typeof s.rv.pct==='object'?s.rv.pct:{}};if(s.views)for(const v of VIEWS)if(v.o.some(o=>o[0]===s.views[v.k]))st.views[v.k]=s.views[v.k];if(s.amt)$('#amt').value=s.amt;(s.off||[]).forEach(id=>{const f=funds.find(x=>x.id===id);if(f)f.on=false})}}catch(e){}
-const saveUI=()=>{try{localStorage.setItem('cdc-ui',JSON.stringify({risk:st.risk,cur:st.cur,count:st.count,goal:st.goal,mode:st.mode,free:st.free,delay:st.delay,rv:{mode:st.rv.mode,cost:st.rv.cost,auto:st.rv.auto,pct:st.rv.pct},views:st.views,amt:$('#amt').value,off:funds.filter(f=>!f.on).map(f=>f.id)}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('cdc-ui')||'null');if(s){st.risk=s.risk||st.risk;st.cur=s.cur||st.cur;st.count=s.count||0;if(GOALS[s.goal])st.goal=s.goal;if(TOL[s.tol])st.tol=s.tol;if(Number.isFinite(s.floor)&&s.floor>0){st.floor=s.floor;$('#floor').value=n(s.floor)}if(s.mode==='free')st.mode='free';if(s.free&&typeof s.free==='object')for(const[k,v]of Object.entries(s.free))if(Number.isFinite(v))st.free[k]=v;if(Number.isFinite(s.delay))st.delay=s.delay;if(s.rv&&typeof s.rv==='object')st.rv={mode:s.rv.mode==='partial'?'partial':'cash',cost:Number.isFinite(s.rv.cost)?s.rv.cost:null,auto:s.rv.auto!==false,pct:s.rv.pct&&typeof s.rv.pct==='object'?s.rv.pct:{}};if(s.views)for(const v of VIEWS)if(v.o.some(o=>o[0]===s.views[v.k]))st.views[v.k]=s.views[v.k];if(s.amt)$('#amt').value=s.amt;(s.off||[]).forEach(id=>{const f=funds.find(x=>x.id===id);if(f)f.on=false})}}catch(e){}
+const saveUI=()=>{try{localStorage.setItem('cdc-ui',JSON.stringify({risk:st.risk,cur:st.cur,count:st.count,goal:st.goal,tol:st.tol,floor:st.floor,mode:st.mode,free:st.free,delay:st.delay,rv:{mode:st.rv.mode,cost:st.rv.cost,auto:st.rv.auto,pct:st.rv.pct},views:st.views,amt:$('#amt').value,off:funds.filter(f=>!f.on).map(f=>f.id)}))}catch(e){}};
 
 const yieldOf=f=>(f.div!=null&&f.nav>0&&f.freq>0)?f.div*f.freq/f.nav:null;
 // 動用本金估計（百分點）：取下列可用指標的平均
@@ -444,16 +454,17 @@ const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth()
 const growthOf=f=>{const m=mixOf(f);return m.eq+.5*m.cb};
 function eligible(){
  const p=PROF[st.risk],G=GOALS[st.goal];
- const zarCap=st.cur==='USD'?0:st.cur==='LOWZAR'?Math.min(p.zar,.10):p.zar;
+ const zarCap=(st.cur==='USD'||st.cur==='NOZAR')?0:st.cur==='LOWZAR'?Math.min(p.zar,.10):p.zar;
  const excluded=[];
  const goalOk=f=>{const h=health(f);
-  if(G.ex.includes('losing')&&h.t==='含息仍虧損')return'含息仍虧損';
-  if(G.ex.includes('heavy')&&h.t==='大多動用本金')return'大多動用本金';
+  if(st.tol!=='yield'&&h.t==='含息仍虧損')return'含息仍虧損';
+  if(st.tol!=='yield'&&h.t==='大多動用本金')return'大多動用本金';
+  if(st.tol==='none'&&h.k!=='ok'&&h.k!=='na')return h.t+'，客戶不能動本金';
   if(G.ex.includes('vol')&&f.vol!=null&&f.vol>G.volCap)return'波動過大';
   if(st.risk==='保守'&&f.vol!=null&&f.vol>CONS_VOL)return'波動過大，不適合保守型';
   return''};
  const sc=f=>{const Y=yieldOf(f)*100,E=erosion(f)??0,TR=trH(f)??(Y-E),V=f.vol??8;
-  return G.y*Y+G.tr*TR+G.g*growthOf(f)-G.e*E-G.v*V-p.lam*Math.max(0,f.rr-3)-(f.cur==='ZAR'?p.zarPen:0)-(p.hyPen+(st.goal==='safe'?2:0))*mixOf(f).hy+viewAdj(f,st.views)};
+  return G.y*Y+G.tr*TR+G.g*growthOf(f)-G.e*TOL[st.tol].eMul*E-G.v*V-p.lam*Math.max(0,f.rr-3)-(f.cur==='ZAR'?p.zarPen:0)-(p.hyPen+(st.goal==='safe'?2:0))*mixOf(f).hy+viewAdj(f,st.views)};
  const base=funds.filter(f=>f.on&&yieldOf(f)>0&&f.rr<=p.maxRR&&fx[f.cur]&&!(st.cur==='USD'&&f.cur!=='USD')&&!(f.cur==='ZAR'&&zarCap===0)&&!(f.type==='股票'&&p.equity===0));
  const list=base.filter(f=>{const r=goalOk(f);if(r)excluded.push({f,r});return!r}).sort((a,b)=>sc(b)-sc(a));
  // 手動指定的檔數超過符合條件的檔數時，依同樣的分數往下補進被排除的基金（會加警語）
@@ -465,7 +476,7 @@ const TIERS=[[1e6,2],[3e6,3],[5e6,4],[Infinity,5]];
 const CONS_VOL=12; // 保守型排除年化標準差超過 12% 的標的
 const suggested=(p,amt)=>TIERS.find(t=>amt<t[0])[1];
 // 第 4 檔以後的品質門檻：配息不能大多來自本金、近一年含息不能虧損
-const weakFund=f=>{const t=health(f).t;return t==='大多動用本金'||t==='含息仍虧損'};
+const weakFund=f=>{if(st.tol==='yield')return false;const t=health(f).t;return t==='大多動用本金'||t==='含息仍虧損'};
 
 // 每檔的警語與風險提醒：[等級, 文字]，hi＝重要
 function fundRisk(f,w){
@@ -579,6 +590,8 @@ function render(){
  for(const b of document.querySelectorAll('#cur button'))b.setAttribute('aria-pressed',b.dataset.v===st.cur);
  for(const b of document.querySelectorAll('#goal button'))b.setAttribute('aria-pressed',b.dataset.v===st.goal);
  $('#goalNote').textContent=GOALS[st.goal].d;
+ for(const b of document.querySelectorAll('#tol button'))b.setAttribute('aria-pressed',b.dataset.v===st.tol);
+ $('#tolNote').textContent=TOL[st.tol].d;
  const {out,rem,N,sug,max,okN=max,excluded,rawSug,tot,gated=[],cap=0,single=1,added=[],forced=[]}=allocate(amt);
  const free=st.mode==='free';
  renderFree(amt);
@@ -601,6 +614,19 @@ function render(){
  for(const r of rows){r.p=partial?Math.max(0,Math.min(100,+st.rv.pct[r.f.id]||0)):0;r.rvM=r.mT*r.p/100;r.cashM=r.mT-r.rvM;st.rv.cur[r.f.id]=r.p}
  const rvTot=rows.reduce((a,r)=>a+r.rvM,0),cashTot=mTWD-rvTot;
  $('#monthly').innerHTML='NT$ '+esc(n(Math.round(mTWD)))+' <small>/ 月</small>';
+ // 配息底線：客戶每月至少要領多少 → 反推需要的台幣年化配息率，列出達得到的基金
+ const fb=$('#floorBox');
+ if(st.floor>0&&amt>0){
+  const need=st.floor*12/amt,pc=x=>(x*100).toFixed(2)+'%';
+  const twdY=f=>{const r=fx[f.cur];return yieldOf(f)*(r?r.buy/r.sell:1)};
+  const reach=funds.filter(f=>f.on&&yieldOf(f)>0&&fx[f.cur]&&twdY(f)>=need).sort((a,b)=>twdY(b)-twdY(a));
+  const okMsg=mTWD>=st.floor-.5;
+  let h=`客戶每月至少要領 <b>NT$ ${n(Math.round(st.floor))}</b>，投資 NT$ ${n(amt)} 需要台幣年化配息率 <b>${pc(need)}</b>。`;
+  h+=!out.length?'':okMsg?`<br>✓ 目前配置每月約 NT$ ${n(Math.round(mTWD))}（${pc(yT)}），<b>達到</b>。`:`<br>✗ 目前配置每月約 NT$ ${n(Math.round(mTWD))}（${pc(yT)}），<b>還差 NT$ ${n(Math.round(st.floor-mTWD))}</b>。`+(yT>0?`照目前的配置，投資金額要約 NT$ ${n(Math.ceil(st.floor*12/yT/1e4)*1e4)} 才夠。`:'');
+  h+=reach.length?`<br>配息率單獨就達得到的基金：${reach.map(f=>`${esc(label(f))} ${pc(twdY(f))}（${esc(health(f).t)}）`).join('、')}。`:'<br>名單裡沒有任何一檔基金的配息率單獨達得到，要提高金額或補充基金名單。';
+  if(!okMsg&&reach.length&&st.tol!=='yield')h+='<br>這些基金如果被排除，可以把「能接受動用本金的程度」改成「只看配息」再看看。';
+  fb.innerHTML=h;fb.hidden=false;
+ }else fb.hidden=true;
  const soon=rows.filter(r=>r.next).sort((a,b)=>a.next-b.next)[0];
  // 本金一年變化（依過去一年）：淨值變化 ≈ 含息報酬 − 配息率
  const known=rows.filter(r=>r.f.tr!=null),kw=known.reduce((a,r)=>a+r.w,0);
@@ -638,11 +664,13 @@ function render(){
   const g={};for(const o of out)(g[o.f.group]=g[o.f.group]||[]).push(o);
   for(const k in g)if(g[k].length>1)warns.push(`${g[k].map(o=>label(o.f)).join('、')} 是同一檔母基金的不同級別，一起配置沒有分散效果。`);
  }
- if(!free&&rem>1e-4)warns.push(`有 ${Math.round(rem*100)}% 沒配置：符合條件的基金都受南非幣或股票型上限限制，可多選幾檔或放寬條件。`);
+ if(!free&&!out.length)warns.push(`沒有基金同時符合「${GOALS[st.goal].t}」和「${TOL[st.tol].t}」的條件。可以放寬「能接受動用本金的程度」，或在「配置檔數」手動選檔數（會依排名補進被排除的基金並附警語）。`);
+ if(!free&&st.tol==='yield'){const bad=out.filter(o=>health(o.f).k==='bad');if(bad.length)warns.push(`⚠ 只看配息：${bad.map(o=>label(o.f)+'（'+health(o.f).t+'）').join('、')} 的配息有很大一部分來自本金或含息仍虧損，每月領得多，但本金會縮水。請先向客戶說明，詳見配置明細每檔下方的提醒。`)}
+ if(!free&&out.length&&rem>1e-4)warns.push(`有 ${Math.round(rem*100)}% 沒配置：符合條件的基金都受南非幣或股票型上限限制，可多選幾檔或放寬條件。`);
  if(!free&&forced.length)warns.push(`⚠ 手動選了 ${out.length} 檔，超過符合「${GOALS[st.goal].t}」條件的 ${okN} 檔，所以依排名補進了 ${forced.map(x=>label(x.f)+'（'+x.r+'）').join('、')}。這些基金原本會被排除，請先向客戶說明風險，詳見配置明細每檔下方的提醒。`);
  const exLeft=excluded.filter(x=>!forced.includes(x));
  if(!free&&exLeft.length)warns.push(`「${GOALS[st.goal].t}」排除了 ${exLeft.map(x=>label(x.f)+'（'+x.r+'）').join('、')}。`);
- if(!free&&!st.count&&okN<rawSug)warns.push(`符合「${GOALS[st.goal].t}」條件的基金只有 ${okN} 檔，少於這個金額建議的 ${rawSug} 檔，分散度不足。可在「配置檔數」手動增加（會依排名補進被排除的基金，並附警語），或補充基金名單。`);
+ if(!free&&!st.count&&okN>0&&okN<rawSug)warns.push(`符合「${GOALS[st.goal].t}」條件的基金只有 ${okN} 檔，少於這個金額建議的 ${rawSug} 檔，分散度不足。可在「配置檔數」手動增加（會依排名補進被排除的基金，並附警語），或補充基金名單。`);
  if(!free&&!st.count&&gated.length&&okN>=rawSug)warns.push(`為了維持品質，沒有用 ${gated.map(f=>label(f)+'（'+health(f).t+'）').join('、')} 補到建議的 ${rawSug} 檔，目前配置 ${out.length} 檔。要更分散可在「配置檔數」手動增加，或補充基金名單。`);
  if(!free&&added.length)warns.push(`受南非幣或股票型上限限制，建議的檔數配不滿 100%，所以多配了 ${added.map(f=>label(f)).join('、')}。`);
  if(!free){const mx=out.reduce((a,o)=>Math.max(a,o.w),0),capU=Math.floor(cap*20+1e-9)*5;
@@ -652,7 +680,7 @@ function render(){
  if(old.length)warns.push(`${old.map(r=>label(r.f)).join('、')} 的配息資料超過兩個月沒更新，請確認。`);
  $('#warns').innerHTML=warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('');
  $('#allocTitle').textContent=free?'配置明細（自由選配）':'建議配置明細';
- $('#allocSub').textContent=free?`自由選配、${st.risk}型、${out.length} 檔、投資 NT$ ${n(amt)}。單位數以即期賣出價換算，配息以即期買入價換回台幣。`:`${GOALS[st.goal].t}、${st.risk}型、${{ALL:'幣別不限',USD:'只用美元',LOWZAR:'南非幣最多 10%'}[st.cur]}、${out.length} 檔、投資 NT$ ${n(amt)}。單位數以即期賣出價換算，配息以即期買入價換回台幣。`;
+ $('#allocSub').textContent=free?`自由選配、${st.risk}型、${out.length} 檔、投資 NT$ ${n(amt)}。單位數以即期賣出價換算，配息以即期買入價換回台幣。`:`${GOALS[st.goal].t}、${st.risk}型、${{ALL:'幣別不限',USD:'只用美元',LOWZAR:'南非幣最多 10%',NOZAR:'不要南非幣'}[st.cur]}、${TOL[st.tol].t}、${out.length} 檔、投資 NT$ ${n(amt)}。單位數以即期賣出價換算，配息以即期買入價換回台幣。`;
  $('#alloc tbody').innerHTML=rows.map(r=>`<tr><td><span class="dot" style="background:${COLORS[r.i%10]}"></span><span class="code">${esc(r.f.id)}</span><span class="nm">${esc(r.f.name)}</span> ${hBadge(r.f)}</td><td class="pct">${Math.round(r.w*100)}%</td><td class="num">${n(Math.round(r.inv))}</td><td class="num">${n(r.units,2)}</td><td class="num">${n(Math.round(r.perPay))}</td><td class="num">${n(Math.round(r.mT))}</td><td class="num">${(r.y*100).toFixed(2)}%</td><td class="num">${r.next?esc(fd(r.next))+(r.f.payEst?'<div class="est">推估</div>':''):'<span class="est">入帳日未知</span>'}</td></tr>`).join('')||'<tr><td colspan="8">沒有符合條件的基金</td></tr>';
  $('#alloc tfoot').innerHTML=rows.length?`<tr><td>合計</td><td class="pct">${Math.round((1-rem)*100)}%</td><td class="num">${n(Math.round(amt*(1-rem)))}</td><td></td><td></td><td class="num">${n(Math.round(mTWD))}</td><td class="num">${(yT*100).toFixed(2)}%</td><td></td></tr>`:'';
  // 滾存明細
@@ -774,7 +802,10 @@ $('#freeList').addEventListener('click',e=>{const b=e.target.closest('[data-fste
 $('#freeList').addEventListener('input',e=>{const i=e.target.closest('[data-fw]');if(!i)return;const v=Math.round(parseNum(i.value));if(v>=0&&v<=100){st.free[i.dataset.fw]=v;render()}});
 $('#freeEven').addEventListener('click',()=>{const ids=Object.keys(st.free);if(!ids.length)return;const base=Math.floor(100/ids.length);ids.forEach((id,i)=>st.free[id]=base+(i<100-base*ids.length?1:0));render()});
 $('#freeClear').addEventListener('click',()=>{st.free={};render()});
-$('#goal').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.goal=b.dataset.v;render()}});
+$('#goal').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.goal=b.dataset.v;st.tol=GOALS[st.goal].tol||'some';st.count=0;render()}});
+$('#tol').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.tol=b.dataset.v;st.count=0;render()}});
+$('#floor').addEventListener('input',e=>{const v=parseNum(e.target.value);st.floor=v>0?v:null;render()});
+$('#floor').addEventListener('blur',e=>{e.target.value=st.floor?n(st.floor):''});
 $('#cur').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.cur=b.dataset.v;render()}});
 const setField=(f,k,raw)=>{
  if(k==='payDate'){const d=pd(raw);f.payDate=d?fd(d):'';f.payEst=false;return}
