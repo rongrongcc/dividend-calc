@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 抓 MoneyDJ 和台銀資料
+      - name: 抓 MoneyDJ 和匯率資料
         continue-on-error: true
         run: python scripts/update_data.py
 

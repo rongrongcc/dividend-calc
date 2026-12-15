@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""每個工作天由 GitHub Actions 執行：抓 MoneyDJ 基金資料和台銀即期匯率，更新 data.json。
+"""每個工作天由 GitHub Actions 執行：抓 MoneyDJ 基金資料和匯率（市場匯率加台銀價差估計），更新 data.json。
 
 - 只用 Python 標準函式庫，不用另外安裝套件。
 - 某一檔或匯率抓失敗時，保留 data.json 原本的值，不會清掉。
 - 只有資料真的有變動，才更新該項目的 updatedAt。App 用這個時間和你手動修改的時間比較，較新的優先。
 """
-import csv
-import io
 import json
 import re
 import sys
@@ -21,7 +19,6 @@ DATA = ROOT / "data.json"
 FUNDS = ROOT / "funds.json"
 UA = "Mozilla/5.0 (compatible; dividend-calc-updater/1.0)"
 MDJ = "https://www.moneydj.com/funddj"
-BOT_CSV = "https://rate.bot.com.tw/xrt/flcsv/0/day"
 DATE_RE = re.compile(r"^\d{4}/\d{2}/\d{2}$")
 
 
@@ -162,25 +159,34 @@ def dividend(code, src):
     return {}
 
 
-def bot_fx():
-    """台銀牌告即期匯率（本行買入、本行賣出）。"""
-    text = fetch(BOT_CSV, "utf-8-sig")
-    rates = {}
-    for row in csv.reader(io.StringIO(text)):
-        if len(row) < 14 or row[1] != "本行買入":
-            continue
-        buy, sell = num(row[3]), num(row[13])
-        if buy and sell and buy > 0 and sell > 0:
-            rates[row[0].strip()] = (buy, sell)
-    if "USD" not in rates:
-        snippet = re.sub(r"\s+", " ", text[:300])
-        raise RuntimeError(f"台銀匯率表裡找不到美元（收到：{snippet}）")
-    tw = datetime.now(timezone.utc).astimezone(timezone.utc).timestamp() + 8 * 3600
-    stamp = datetime.fromtimestamp(tw, timezone.utc).strftime("%Y/%m/%d %H:%M")
-    out = {"source": f"台銀即期 {stamp}"}
+# 台銀網站會擋雲端主機，所以改用國際市場匯率（中價），再加減台銀平常的即期買賣價差估算。
+# 價差比例取自 2026/12/15 台銀即期牌價：(賣出 − 買入) ÷ 2 ÷ 中價
+FX_API = "https://open.er-api.com/v6/latest/USD"
+HALF_SPREAD = {"USD": 0.0015, "ZAR": 0.0212, "AUD": 0.0047}
+
+
+def market_fx():
+    """國際市場匯率換算成新台幣，加上台銀即期價差，估計台銀即期買入、賣出價。"""
+    d = json.loads(fetch(FX_API, "utf-8"))
+    if d.get("result") != "success":
+        raise RuntimeError(f"匯率來源回傳 {d.get('result')}")
+    r = d["rates"]
+    twd = float(r["TWD"])
+    out = {}
     for c, b, s in (("USD", "usdBuy", "usdSell"), ("ZAR", "zarBuy", "zarSell"), ("AUD", "audBuy", "audSell")):
-        if c in rates:
-            out[b], out[s] = rates[c]
+        if c == "USD":
+            mid = twd
+        elif c in r and r[c]:
+            mid = twd / float(r[c])
+        else:
+            continue
+        h = HALF_SPREAD[c]
+        digits = 3 if c == "ZAR" else 2
+        out[b] = round(mid * (1 - h), digits + 1)
+        out[s] = round(mid * (1 + h), digits + 1)
+    t = d.get("time_last_update_unix")
+    when = datetime.fromtimestamp(int(t) + 8 * 3600, timezone.utc).strftime("%Y/%m/%d") if t else ""
+    out["source"] = f"估計：市場匯率 {when}＋台銀價差"
     return out
 
 
@@ -197,7 +203,7 @@ def main():
     errors, any_change = [], False
 
     try:
-        fx = bot_fx()
+        fx = market_fx()
         old = data.get("fx") or {}
         if changed(old, fx):
             fx["updatedAt"] = stamp
@@ -205,7 +211,7 @@ def main():
             any_change = True
         print("匯率", fx)
     except Exception as e:  # noqa: BLE001
-        errors.append(f"台銀匯率：{e}")
+        errors.append(f"匯率：{e}")
 
     for f in fund_list:
         fid, code, src = f["id"], f.get("code", ""), f.get("src", "off")
