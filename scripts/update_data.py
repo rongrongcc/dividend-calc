@@ -173,7 +173,8 @@ def bot_fx():
         if buy and sell and buy > 0 and sell > 0:
             rates[row[0].strip()] = (buy, sell)
     if "USD" not in rates:
-        raise RuntimeError("台銀匯率表裡找不到美元")
+        snippet = re.sub(r"\s+", " ", text[:300])
+        raise RuntimeError(f"台銀匯率表裡找不到美元（收到：{snippet}）")
     tw = datetime.now(timezone.utc).astimezone(timezone.utc).timestamp() + 8 * 3600
     stamp = datetime.fromtimestamp(tw, timezone.utc).strftime("%Y/%m/%d %H:%M")
     out = {"source": f"台銀即期 {stamp}"}
