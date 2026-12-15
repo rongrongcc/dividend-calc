@@ -1,0 +1,30 @@
+name: probe-fx
+on:
+  push:
+    branches: [probe-fx]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          while read name url; do
+            out=$(curl -sS -L -m 25 -o /tmp/p -w "%{http_code} %{size_download}" "$url" 2>&1 | tail -1)
+            t=$(grep -o -i '<title>[^<]*' /tmp/p 2>/dev/null | head -1 | cut -c1-60)
+            z=$(grep -c -E 'ZAR|南非' /tmp/p 2>/dev/null)
+            echo "RESULT|$name|$out|zar=$z|$t"
+          done <<'LIST'
+          bot https://rate.bot.com.tw/xrt/flcsv/0/day
+          mega https://www.megabank.com.tw/personal/foreign-exchange/rates
+          firstbank https://ibank.firstbank.com.tw/NetBank/7/0201.html?sh=none
+          hncb https://www.hncb.com.tw/wps/portal/HNCB/exchange-rate
+          cathay https://www.cathaybk.com.tw/cathaybk/personal/product/deposit/currency-billboard/
+          ctbc https://www.ctbcbank.com/twrbo/zh_tw/dep_index/dep_ratequery/dep_foreign_rates.html
+          sinopac https://bank.sinopac.com/MMA8/bank/html/rate/bank_ExchangeRate.html
+          esun https://www.esunbank.com/zh-tw/personal/deposit/rate/forex/foreign-exchange-rates
+          landbank https://www.landbank.com.tw/Category/Items/%E7%89%8C%E5%91%8A%E5%8C%AF%E7%8E%87
+          chb https://www.bankchb.com/frontend/G0100_query.jsp
+          tcb https://www.tcb-bank.com.tw/personal-banking/deposit-exchange/exchange-rate/spot
+          fubon https://www.fubon.com/banking/personal/deposit/exchange_rate/exchange_rate.htm
+          taishin https://www.taishinbank.com.tw/TSB/personal/deposit/lookup/realtime/
+          kgi https://www.kgibank.com.tw/zh-tw/personal/interest-rate/fx
+          LIST
