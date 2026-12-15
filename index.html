@@ -307,7 +307,7 @@ details.add summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
 </style>
 <section class="blk"><div class="wrap">
  <h2>配置規則</h2>
- <p class="sub">先篩掉超過風險上限的基金，依客戶目標計算分數（配息率、含息報酬、成長潛力、動用本金、波動各有不同權重），再減風險扣分、匯率風險扣分、信用品質扣分（高收益債比重 × 保守 4／穩健 1.5／積極 0，保本優先再加 2），加減市場看法調整後排序，挑出指定檔數（優先挑不同母基金），再依分數排名分配比重：排第一的基礎比重是最後一名的 2 倍，之後依各項上限調整。建議檔數看投入金額：100 萬以下 2 檔、100–300 萬 3 檔、300–500 萬 4 檔、500 萬以上 5 檔。債券型基金的配息健康度改看「近三年年化含息報酬」（有資料時），避免單一年份債市不好就把整類債券判成動用本金；股票型、平衡型、多重資產型仍看近一年。比重以 5% 為單位。保守型另外排除年化標準差超過 12% 的標的。前 3 檔取分數最高的；第 4 檔以後只用配息健康度不是「大多動用本金」或「含息仍虧損」的標的，找不到合格的就少配一檔，不為了湊檔數放進弱的標的。檔數不夠讓每檔都在單檔上限內時，上限放寬到「平均比重＋10 個百分點」，再以 5% 為單位往下取（例如 2 檔最多 60%、3 檔最多 40%），並顯示提醒。如果南非幣或股票型上限讓建議的檔數配不滿 100%，會自動多配 1 到 2 檔。入帳日跳過週末和台灣國定假日。</p>
+ <p class="sub">先篩掉超過風險上限的基金，依客戶目標計算分數（配息率、含息報酬、成長潛力、動用本金、波動各有不同權重），再減風險扣分、匯率風險扣分、信用品質扣分（高收益債比重 × 保守 4／穩健 1.5／積極 0，保本優先再加 2），加減市場看法調整後排序，挑出指定檔數（優先挑不同母基金），再依分數排名分配比重：排第一的基礎比重是最後一名的 2 倍，之後依各項上限調整。建議檔數看投入金額：100 萬以下 2 檔、100–300 萬 3 檔、300–500 萬 4 檔、500 萬以上 5 檔。債券型基金的配息健康度改看「近三年年化含息報酬」（有資料時），避免單一年份債市不好就把整類債券判成動用本金；股票型、平衡型、多重資產型仍看近一年。比重以 5% 為單位。保守型另外排除年化標準差超過 12% 的標的。前 3 檔取分數最高的；第 4 檔以後只用配息健康度不是「大多動用本金」或「含息仍虧損」的標的，找不到合格的就少配一檔，不為了湊檔數放進弱的標的。如果在「配置檔數」手動選的檔數多於符合條件的基金，會依同樣的排名補進原本被排除的基金，並在配置上方和每檔明細顯示警語。檔數不夠讓每檔都在單檔上限內時，上限放寬到「平均比重＋10 個百分點」，再以 5% 為單位往下取（例如 2 檔最多 60%、3 檔最多 40%），並顯示提醒。如果南非幣或股票型上限讓建議的檔數配不滿 100%，會自動多配 1 到 2 檔。入帳日跳過週末和台灣國定假日。</p>
  <div class="rules" id="goalRules"></div>
  <div class="rules" id="rules" style="margin-top:16px"></div>
  <p class="fine">市場看法調整＝係數 × 該基金的資產比重。例如信用環境「轉弱」時，每 1% 高收益債扣 0.04 個百分點，高收益債占 33% 的基金約扣 1.3。資產比重來自各基金月報或季報，標「推估」的是依官方示意組合或指標指數估計。<br><br>本金一年變化＝各檔「近一年含息報酬 − 年化配息率」依配置比例加權，代表照過去一年的情況，淨值大約會變動多少（不含匯率）。淨值波動用年化標準差加權平均，實際組合因分散效果通常會小一些。<br><br>動用本金估計：動用本金估計取三個指標中有資料者的平均（單位：百分點）：①年化配息率 − 近一年含息報酬；②配息來自本金的比例 × 配息率（基金公司公布的配息組成）；③年化配息率 − 投資組合收益率（月報的到期收益、股息率等加權）。例如安聯收益成長 AM 美元三項分別約 10.2、7.5、5.7，平均約 7.8 個百分點。配息組成或組合收益率超過約 3 個月沒更新會標「資料過舊」。近一年報酬是回顧數字，會隨市場起伏變動，請搭配更長期的表現判斷。<br><br>一般 KYC 規定保守型多只能選 RR1–RR2；這份名單沒有那麼低風險的基金，所以保守型暫以 RR3 為上限，並壓低單檔和南非幣比重。實際能選哪些標的，以安聯人壽投資型保單的風險屬性評估為準。<br><br>本工具為試算，不構成投資建議。名單中多數基金的配息來源可能為本金，配息不等於報酬；淨值下跌時，領到的配息可能被抵銷。含息報酬資料來源：MoneyDJ 理財網（績效計算已考慮配息）。南非幣計價的匯率波動大，換回台幣時可能虧損。過去配息不代表未來配息。發放日為依過去紀錄推估；國定假日目前列到 2027 年底。</p>
@@ -456,7 +456,9 @@ function eligible(){
   return G.y*Y+G.tr*TR+G.g*growthOf(f)-G.e*E-G.v*V-p.lam*Math.max(0,f.rr-3)-(f.cur==='ZAR'?p.zarPen:0)-(p.hyPen+(st.goal==='safe'?2:0))*mixOf(f).hy+viewAdj(f,st.views)};
  const base=funds.filter(f=>f.on&&yieldOf(f)>0&&f.rr<=p.maxRR&&fx[f.cur]&&!(st.cur==='USD'&&f.cur!=='USD')&&!(f.cur==='ZAR'&&zarCap===0)&&!(f.type==='股票'&&p.equity===0));
  const list=base.filter(f=>{const r=goalOk(f);if(r)excluded.push({f,r});return!r}).sort((a,b)=>sc(b)-sc(a));
- return {list,zarCap,p,excluded};
+ // 手動指定的檔數超過符合條件的檔數時，依同樣的分數往下補進被排除的基金（會加警語）
+ const all=list.concat(excluded.map(x=>x.f).sort((a,b)=>sc(b)-sc(a)));
+ return {list,all,zarCap,p,excluded};
 }
 // 建議檔數依投入金額：100 萬以下 2 檔、100–300 萬 3 檔、300–500 萬 4 檔、500 萬以上 5 檔
 const TIERS=[[1e6,2],[3e6,3],[5e6,4],[Infinity,5]];
@@ -495,11 +497,13 @@ function allocFree(){
 }
 function allocate(amt){
  if(st.mode==='free')return allocFree();
- const {list,zarCap,p,excluded}=eligible();
+ const {list:okList,all,zarCap,p,excluded}=eligible();
  const want=suggested(p,amt);
- const sug=Math.min(want,list.length);
+ const sug=Math.min(want,okList.length);
+ // 用建議檔數時只從符合條件的基金挑；手動指定檔數時，不夠就依排名補進被排除的基金
+ const list=st.count>okList.length?all:okList;
  let N=Math.min(st.count||sug,list.length);
- if(!N)return{out:[],rem:1,N:0,sug,max:list.length,excluded,rawSug:want,gated:[],cap:0,single:p.single};
+ if(!N)return{out:[],rem:1,N:0,sug,max:all.length,okN:okList.length,excluded,rawSug:want,gated:[],cap:0,single:p.single,forced:[]};
  // 挑選：先挑不同母基金，不夠再補；用建議檔數時，第 4 檔以後要通過品質門檻
  const chosen=[],usedG=new Set(),gated=[];
  const ok=f=>st.count||chosen.length<3||!weakFund(f)||(gated.includes(f)?false:(gated.push(f),false));
@@ -550,7 +554,8 @@ function allocate(amt){
  for(let pass=0;pass<3&&need>0;pass++)for(const f of byFrac){if(need<=0)break;if(U.get(f)<maxU(f)){U.set(f,U.get(f)+1);need--}}
  const out=chosen.map(f=>({f,w:U.get(f)/20})).filter(o=>o.w>1e-6).sort((a,b)=>b.w-a.w);
  const rem=Math.max(0,1-out.reduce((a,o)=>a+o.w,0));
- return {out,rem,N,sug,max:list.length,excluded,rawSug:want,gated:gatedOut,cap,single,added};
+ const forced=chosen.filter(f=>!okList.includes(f)).map(f=>excluded.find(x=>x.f===f)).filter(Boolean);
+ return {out,rem,N,sug,max:all.length,okN:okList.length,excluded,rawSug:want,gated:gatedOut,cap,single,added,forced};
 }
 
 function renderFree(amt){
@@ -574,12 +579,12 @@ function render(){
  for(const b of document.querySelectorAll('#cur button'))b.setAttribute('aria-pressed',b.dataset.v===st.cur);
  for(const b of document.querySelectorAll('#goal button'))b.setAttribute('aria-pressed',b.dataset.v===st.goal);
  $('#goalNote').textContent=GOALS[st.goal].d;
- const {out,rem,N,sug,max,excluded,rawSug,tot,gated=[],cap=0,single=1,added=[]}=allocate(amt);
+ const {out,rem,N,sug,max,okN=max,excluded,rawSug,tot,gated=[],cap=0,single=1,added=[],forced=[]}=allocate(amt);
  const free=st.mode==='free';
  renderFree(amt);
  if(st.count>max)st.count=0;
  const sel=$('#count');
- sel.innerHTML=`<option value="0">建議（${sug} 檔）</option>`+Array.from({length:Math.max(0,max-1)},(_,i)=>i+2).map(k=>`<option value="${k}">${k} 檔</option>`).join('');
+ sel.innerHTML=`<option value="0">建議（${sug} 檔）</option>`+Array.from({length:Math.max(0,max-1)},(_,i)=>i+2).map(k=>`<option value="${k}">${k} 檔${k>okN?'（含不符條件的基金）':''}</option>`).join('');
  sel.value=String(st.count);
  let mTWD=0;
  const t0=today(),t60=new Date(t0.getTime()+60*864e5);
@@ -634,9 +639,11 @@ function render(){
   for(const k in g)if(g[k].length>1)warns.push(`${g[k].map(o=>label(o.f)).join('、')} 是同一檔母基金的不同級別，一起配置沒有分散效果。`);
  }
  if(!free&&rem>1e-4)warns.push(`有 ${Math.round(rem*100)}% 沒配置：符合條件的基金都受南非幣或股票型上限限制，可多選幾檔或放寬條件。`);
- if(!free&&excluded.length)warns.push(`「${GOALS[st.goal].t}」排除了 ${excluded.map(x=>label(x.f)+'（'+x.r+'）').join('、')}。`);
- if(!free&&!st.count&&max<rawSug)warns.push(`符合「${GOALS[st.goal].t}」條件的基金只有 ${max} 檔，少於這個金額建議的 ${rawSug} 檔，分散度不足，建議補充基金名單。`);
- if(!free&&!st.count&&gated.length&&max>=rawSug)warns.push(`為了維持品質，沒有用 ${gated.map(f=>label(f)+'（'+health(f).t+'）').join('、')} 補到建議的 ${rawSug} 檔，目前配置 ${out.length} 檔。要更分散可在「配置檔數」手動增加，或補充基金名單。`);
+ if(!free&&forced.length)warns.push(`⚠ 手動選了 ${out.length} 檔，超過符合「${GOALS[st.goal].t}」條件的 ${okN} 檔，所以依排名補進了 ${forced.map(x=>label(x.f)+'（'+x.r+'）').join('、')}。這些基金原本會被排除，請先向客戶說明風險，詳見配置明細每檔下方的提醒。`);
+ const exLeft=excluded.filter(x=>!forced.includes(x));
+ if(!free&&exLeft.length)warns.push(`「${GOALS[st.goal].t}」排除了 ${exLeft.map(x=>label(x.f)+'（'+x.r+'）').join('、')}。`);
+ if(!free&&!st.count&&okN<rawSug)warns.push(`符合「${GOALS[st.goal].t}」條件的基金只有 ${okN} 檔，少於這個金額建議的 ${rawSug} 檔，分散度不足。可在「配置檔數」手動增加（會依排名補進被排除的基金，並附警語），或補充基金名單。`);
+ if(!free&&!st.count&&gated.length&&okN>=rawSug)warns.push(`為了維持品質，沒有用 ${gated.map(f=>label(f)+'（'+health(f).t+'）').join('、')} 補到建議的 ${rawSug} 檔，目前配置 ${out.length} 檔。要更分散可在「配置檔數」手動增加，或補充基金名單。`);
  if(!free&&added.length)warns.push(`受南非幣或股票型上限限制，建議的檔數配不滿 100%，所以多配了 ${added.map(f=>label(f)).join('、')}。`);
  if(!free){const mx=out.reduce((a,o)=>Math.max(a,o.w),0),capU=Math.floor(cap*20+1e-9)*5;
   if(mx>cap+1e-9)warns.push(`受南非幣或股票型上限限制，單檔比重最高到 ${Math.round(mx*100)}%，超過放寬後的上限 ${capU}%，集中度高；可增加配置檔數分散。`);
