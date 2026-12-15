@@ -1,14 +1,14 @@
 {
- "updatedAt": "2026-12-15T08:19:59Z",
+ "updatedAt": "2026-12-15T08:27:54Z",
  "fx": {
-  "usdBuy": 33.031,
-  "usdSell": 33.13,
-  "zarBuy": 1.8385,
-  "zarSell": 1.9181,
-  "audBuy": 21.279,
-  "audSell": 21.479,
-  "source": "估計：市場匯率 2026/12/15＋台銀價差",
-  "updatedAt": "2026-12-15T08:19:59Z"
+  "usdBuy": 33.1,
+  "usdSell": 33.2,
+  "zarBuy": 1.839,
+  "zarSell": 1.939,
+  "audBuy": 21.29,
+  "audSell": 21.51,
+  "source": "玉山即期 2026/12/15 16:27",
+  "updatedAt": "2026-12-15T08:27:54Z"
  },
  "funds": {
   "USDEQ6710": {
@@ -134,6 +134,6 @@
    "updatedAt": "2026-12-15T08:13:13Z"
   }
  },
- "checkedAt": "2026-12-15T08:19:59Z",
+ "checkedAt": "2026-12-15T08:27:54Z",
  "errors": []
 }
