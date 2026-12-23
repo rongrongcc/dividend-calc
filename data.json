@@ -1,14 +1,14 @@
 {
- "updatedAt": "2026-12-23T07:49:57Z",
+ "updatedAt": "2026-12-23T16:52:22Z",
  "fx": {
-  "usdBuy": 33.06,
-  "usdSell": 33.16,
+  "usdBuy": 33.05,
+  "usdSell": 33.15,
   "zarBuy": 1.809,
   "zarSell": 1.909,
   "audBuy": 21.39,
   "audSell": 21.61,
-  "source": "玉山即期 2026/12/23 15:49",
-  "updatedAt": "2026-12-23T07:49:57Z"
+  "source": "玉山即期 2026/12/24 00:52",
+  "updatedAt": "2026-12-23T16:52:22Z"
  },
  "funds": {
   "USDEQ6710": {
@@ -41,17 +41,17 @@
   },
   "USDEQ6270": {
    "code": "ACDD154",
-   "navDate": "2026/12/21",
-   "nav": 11.43,
-   "vol": 24.17,
-   "tr": 9.6,
-   "volDate": "2026/12/21",
-   "trDate": "2026/12/21",
+   "navDate": "2026/12/22",
+   "nav": 11.3,
+   "vol": 23.89,
+   "tr": 7.22,
+   "volDate": "2026/12/22",
+   "trDate": "2026/12/22",
    "div": 0.097,
    "divDate": "2026/11/27",
    "payDate": "2026/12/04",
    "payEst": false,
-   "updatedAt": "2026-12-22T17:14:04Z"
+   "updatedAt": "2026-12-23T16:52:22Z"
   },
   "USDEQ5620": {
    "code": "TLZL5",
@@ -134,6 +134,6 @@
    "updatedAt": "2026-12-23T07:49:57Z"
   }
  },
- "checkedAt": "2026-12-23T07:49:57Z",
+ "checkedAt": "2026-12-23T16:52:22Z",
  "errors": []
 }
